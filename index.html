@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NearForm · Engineering Competency Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--bg-card:#111118;--bg-card-2:#16161f;--bg-card-3:#1c1c27;
+  --border:#2a2a3a;--border-light:#3a3a4e;
+  --text:#e8e8f0;--text-muted:#8888aa;--text-faint:#555570;
+  --accent:#c8ff00;--accent-dim:rgba(200,255,0,0.12);--accent-glow:rgba(200,255,0,0.25);
+  --r1:#ff6b6b;--r1-bg:rgba(255,107,107,0.12);
+  --r2:#ff9f43;--r2-bg:rgba(255,159,67,0.12);
+  --r3:#ffd93d;--r3-bg:rgba(255,217,61,0.12);
+  --r4:#6bcb77;--r4-bg:rgba(107,203,119,0.12);
+  --r5:#c8ff00;--r5-bg:rgba(200,255,0,0.12);
+  --font-display:'DM Serif Display',Georgia,serif;
+  --font-body:'Outfit',system-ui,sans-serif;
+  --font-mono:'DM Mono','Courier New',monospace;
+  --radius:10px;--radius-lg:16px;
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:.9375rem;line-height:1.6;min-height:100vh}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+ul{list-style:none}
+
+.level-selector{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1.5rem;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,255,0,.07) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(100,100,200,.05) 0%,transparent 60%),var(--bg)}
+.level-selector__inner{max-width:640px;width:100%}
+.wordmark{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem;opacity:.8}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.5rem,8vw,4.5rem);line-height:1.05;color:var(--text);margin-bottom:1.25rem;animation:fadeUp .6s ease both}
+.hero-title em{font-style:italic;color:var(--accent)}
+.hero-sub{color:var(--text-muted);font-size:1rem;max-width:480px;margin-bottom:2.5rem;animation:fadeUp .6s .1s ease both}
+.level-cards{display:flex;flex-direction:column;gap:.75rem;margin-bottom:2.5rem;animation:fadeUp .6s .2s ease both}
+.level-card{display:flex;align-items:center;gap:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;text-align:left;transition:all .2s ease;cursor:pointer}
+.level-card:hover{border-color:var(--accent);background:var(--bg-card-2);transform:translateX(4px);box-shadow:0 0 0 1px var(--accent-glow)}
+.level-card__tag{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:.25rem .6rem;border-radius:4px;white-space:nowrap;min-width:130px}
+.level-card__desc{flex:1;color:var(--text-muted);font-size:.875rem;line-height:1.5}
+.level-card__arrow{color:var(--text-faint);font-size:1.2rem;transition:color .2s,transform .2s}
+.level-card:hover .level-card__arrow{color:var(--accent);transform:translateX(3px)}
+.hero-footnote{color:var(--text-faint);font-size:.78rem;line-height:1.6;border-top:1px solid var(--border);padding-top:1.25rem;animation:fadeUp .6s .3s ease both}
+
+.topnav{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:1rem;padding:.875rem 1.5rem;background:rgba(10,10,15,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.topnav__back{font-family:var(--font-mono);font-size:.75rem;color:var(--text-muted);letter-spacing:.05em;transition:color .15s;white-space:nowrap}
+.topnav__back:hover{color:var(--accent)}
+.topnav__level{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:.2rem .6rem;border-radius:4px;white-space:nowrap}
+.topnav__actions{margin-left:auto;display:flex;gap:.25rem}
+.topnav__tab{font-size:.8rem;color:var(--text-muted);padding:.375rem .875rem;border-radius:6px;transition:all .15s;display:flex;align-items:center;gap:.4rem}
+.topnav__tab:hover{color:var(--text);background:var(--bg-card-2)}
+.topnav__tab--active{color:var(--text);background:var(--bg-card-2)}
+.tab-badge{background:var(--accent);color:var(--bg);font-size:.65rem;font-weight:700;border-radius:10px;padding:0 .3em;min-width:1.2em;text-align:center}
+
+.main{max-width:800px;margin:0 auto;padding:2rem 1.5rem 4rem}
+.view-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1.5rem;margin-bottom:2rem}
+.view-title{font-family:var(--font-display);font-size:1.75rem;color:var(--text);margin-bottom:.375rem}
+.view-subtitle{color:var(--text-muted);font-size:.875rem;max-width:520px}
+
+.comp-list{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.5rem}
+.comp-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.comp-card:hover{border-color:var(--border-light)}
+.comp-card--open{border-color:var(--border-light)}
+.comp-card--rated-1{border-left:3px solid var(--r1)}
+.comp-card--rated-2{border-left:3px solid var(--r2)}
+.comp-card--rated-3{border-left:3px solid var(--r3)}
+.comp-card--rated-4{border-left:3px solid var(--r4)}
+.comp-card--rated-5{border-left:3px solid var(--r5);box-shadow:0 0 20px rgba(200,255,0,.08)}
+.comp-card__header{width:100%;display:flex;align-items:center;gap:.875rem;padding:1rem 1.25rem;text-align:left;background:transparent;transition:background .15s}
+.comp-card__header:hover{background:var(--bg-card-2)}
+.comp-card__icon{font-size:1rem;color:var(--text-faint);width:1.25rem;flex-shrink:0}
+.comp-card__num{font-family:var(--font-mono);font-size:.65rem;color:var(--text-faint);flex-shrink:0}
+.comp-card__theme{font-weight:500;font-size:.9rem;color:var(--text);flex:1}
+.comp-card__right{display:flex;align-items:center;gap:.75rem;flex-shrink:0}
+.comp-card__chevron{color:var(--text-faint);font-size:1.1rem;display:inline-block;transition:transform .2s;line-height:1}
+.comp-card__chevron--open{transform:rotate(90deg)}
+.comp-card__body{padding:0 1.5rem 1.5rem;border-top:1px solid var(--border);animation:expandIn .2s ease}
+.comp-card__what{color:var(--text-muted);font-size:.875rem;line-height:1.7;padding:1.25rem 0 1rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.comp-card__section{margin-bottom:1.25rem}
+.comp-card__section-title{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-bottom:.75rem}
+.comp-card__indicators{display:flex;flex-direction:column;gap:.5rem}
+.comp-card__indicators li{display:flex;align-items:flex-start;gap:.6rem;font-size:.875rem;color:var(--text-muted);line-height:1.5}
+.ind-dot{width:4px;height:4px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:.55em}
+
+.rating-picker{display:flex;gap:.4rem;flex-wrap:wrap}
+.rating-btn{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.5rem .75rem;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--bg-card-2);transition:all .15s;min-width:72px}
+.rating-btn:hover{border-color:var(--border-light);background:var(--bg-card-3)}
+.rating-btn__num{font-family:var(--font-mono);font-size:1rem;font-weight:500;line-height:1}
+.rating-btn__label{font-size:.65rem;letter-spacing:.04em;color:var(--text-faint)}
+.rating-btn--1.rating-btn--active{border-color:var(--r1);background:var(--r1-bg)}.rating-btn--1.rating-btn--active .rating-btn__num{color:var(--r1)}
+.rating-btn--2.rating-btn--active{border-color:var(--r2);background:var(--r2-bg)}.rating-btn--2.rating-btn--active .rating-btn__num{color:var(--r2)}
+.rating-btn--3.rating-btn--active{border-color:var(--r3);background:var(--r3-bg)}.rating-btn--3.rating-btn--active .rating-btn__num{color:var(--r3)}
+.rating-btn--4.rating-btn--active{border-color:var(--r4);background:var(--r4-bg)}.rating-btn--4.rating-btn--active .rating-btn__num{color:var(--r4)}
+.rating-btn--5.rating-btn--active{border-color:var(--r5);background:var(--r5-bg);box-shadow:0 0 12px rgba(200,255,0,.15)}.rating-btn--5.rating-btn--active .rating-btn__num{color:var(--r5)}
+
+.rating-badge{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.05em;padding:.2rem .55rem;border-radius:4px;white-space:nowrap}
+.rating-badge--1{background:var(--r1-bg);color:var(--r1);border:1px solid rgba(255,107,107,.3)}
+.rating-badge--2{background:var(--r2-bg);color:var(--r2);border:1px solid rgba(255,159,67,.3)}
+.rating-badge--3{background:var(--r3-bg);color:var(--r3);border:1px solid rgba(255,217,61,.3)}
+.rating-badge--4{background:var(--r4-bg);color:var(--r4);border:1px solid rgba(107,203,119,.3)}
+.rating-badge--5{background:var(--r5-bg);color:var(--r5);border:1px solid rgba(200,255,0,.3)}
+
+.progression-box{margin-top:1.25rem;padding:1rem 1.25rem;border-radius:var(--radius);background:rgba(100,130,255,.06);border:1px solid rgba(100,130,255,.2);animation:fadeUp .25s ease}
+.progression-box--max{background:var(--accent-dim);border-color:rgba(200,255,0,.25)}
+.progression-box__header{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#8898ff;margin-bottom:.6rem}
+.progression-box--max .progression-box__header{color:var(--accent)}
+.progression-box__text{font-size:.875rem;color:var(--text-muted);line-height:1.65}
+
+.progress-ring-wrap{position:relative;width:72px;height:72px;flex-shrink:0}
+.ring-track{fill:none;stroke:var(--border);stroke-width:4}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:36px 36px;transition:stroke-dashoffset .6s ease}
+.ring-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:.875rem;font-weight:500;color:var(--text)}
+.ring-pct small{font-size:.55rem;margin-top:2px;color:var(--text-muted)}
+
+.anti-panel{border:1px solid rgba(255,100,100,.2);border-radius:var(--radius-lg);background:rgba(255,80,80,.03);margin-bottom:2rem;overflow:hidden}
+.anti-panel__toggle{width:100%;display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;text-align:left;color:var(--text-muted);font-size:.875rem;transition:background .15s}
+.anti-panel__toggle:hover{background:rgba(255,80,80,.04);color:var(--text)}
+.anti-icon{color:#ff6b6b;font-size:.9rem;flex-shrink:0}
+.anti-panel__body{padding:0 1.5rem 1.5rem;border-top:1px solid rgba(255,100,100,.15);animation:expandIn .2s ease}
+.anti-intro{color:var(--text-muted);font-size:.85rem;padding:1rem 0;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+.anti-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.75rem}
+.anti-card{background:var(--bg-card-2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem}
+.anti-card__label{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#ff8888;margin-bottom:.5rem}
+.anti-card__desc{font-size:.83rem;color:var(--text-muted);line-height:1.6;margin-bottom:.75rem}
+.anti-card__signal{font-size:.78rem;color:var(--text-faint);padding:.5rem .75rem;background:var(--bg-card-3);border-radius:6px;line-height:1.5}
+.anti-card__signal strong{color:var(--text-muted)}
+
+.level-switcher{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--border)}
+.level-switcher__label{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:.75rem}
+.level-switcher__btns{display:flex;gap:.75rem;flex-wrap:wrap}
+.level-switcher__btn{font-size:.83rem;color:var(--text-muted);border:1px solid var(--border);border-radius:var(--radius);padding:.5rem 1rem;background:var(--bg-card);transition:all .15s}
+.level-switcher__btn:hover{color:var(--text);border-color:var(--border-light);background:var(--bg-card-2)}
+
+.summary-view{max-width:600px}
+.summary-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;margin-bottom:1.5rem}
+.summary-panel__header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);background:var(--bg-card-2)}
+.summary-panel__title{font-family:var(--font-display);font-size:1.1rem;color:var(--text)}
+.summary-panel__level{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);padding:.2rem .6rem;border-radius:4px}
+.summary-stats{display:flex;align-items:center;gap:2rem;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+.stat{display:flex;flex-direction:column;gap:.2rem}
+.stat__val{font-family:var(--font-display);font-size:1.75rem;color:var(--text);line-height:1}
+.stat__label{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.summary-stats .progress-ring-wrap{margin-left:auto}
+.summary-section{padding:1rem 1.5rem;border-bottom:1px solid var(--border)}
+.summary-section:last-child{border-bottom:none}
+.summary-section__title{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.75rem}
+.summary-section__title--strength{color:var(--r4)}
+.summary-section__title--develop{color:var(--r2)}
+.summary-section__title--unrated{color:var(--text-faint)}
+.summary-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.4rem 0;font-size:.875rem;color:var(--text-muted);border-bottom:1px solid var(--border)}
+.summary-row:last-child{border-bottom:none}
+.summary-row--strength{color:var(--text)}
+.summary-row--develop{color:var(--text)}
+.summary-row--unrated{color:var(--text-faint)}
+.summary-cta{padding:1.25rem;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.summary-cta p{font-size:.875rem;color:var(--text-muted);margin-bottom:1rem}
+.btn-reset{font-size:.8rem;color:#ff6b6b;border:1px solid rgba(255,107,107,.3);background:rgba(255,107,107,.08);padding:.5rem 1rem;border-radius:var(--radius);transition:all .15s}
+.btn-reset:hover{background:rgba(255,107,107,.15);border-color:rgba(255,107,107,.5)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes expandIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:640px){
+  .topnav{padding:.75rem 1rem;gap:.5rem}
+  .topnav__level{display:none}
+  .main{padding:1.25rem 1rem 3rem}
+  .view-header{flex-direction:column;gap:1rem}
+  .rating-picker{gap:.3rem}
+  .rating-btn{min-width:60px;padding:.4rem .5rem}
+  .anti-grid{grid-template-columns:1fr}
+  .summary-stats{gap:1.25rem}
+  .stat__val{font-size:1.4rem}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useCallback } = React;
+
+// ── Data ─────────────────────────────────────────────────────────────────────
+const LEVELS = ["Senior Engineer", "Staff Engineer", "Tech Lead"];
+
+const RATING_SCALE = [
+  { value: 1, label: "Not Yet",   description: "I don't consistently do this yet" },
+  { value: 2, label: "Developing",description: "I'm building this, inconsistently" },
+  { value: 3, label: "Practising",description: "I do this reliably in familiar situations" },
+  { value: 4, label: "Embedding", description: "I do this well, including in hard situations" },
+  { value: 5, label: "Exemplary", description: "Others point to me as the standard for this" },
+];
+
+const COMPETENCIES = [
+  {
+    id:"client-orientation", theme:"Client & Stakeholder Orientation", icon:"◈",
+    levels:{
+      "Senior Engineer":{
+        what:"You're evaluated on two dimensions simultaneously: technical output AND client relationship quality. High performers read the room, adjust their communication style, and build trust alongside their code. Technical excellence without client sensitivity is partial at best.",
+        indicators:["Adjusts communication style depending on audience (technical vs non-technical)","Receives positive client feedback independently of manager or TL","Keeps clients informed proactively — not just when asked","Treats client confidence as a deliverable, not a side effect"],
+        progression:{1:"Start by observing how your TL interacts with the client. In your next client-facing moment, focus on listening and ask one clarifying question before responding.",2:"After your next piece of work, send a brief proactive update to a client contact (not just your internal team). Note their response.",3:"Seek feedback specifically on your client communication in your next review. Ask: 'Do clients ask for me by name?'",4:"Start coaching a more junior engineer on how to read a client room. Articulating it will sharpen your own instinct.",5:"You're the standard. Document what you do and why — it belongs in the team's onboarding material."}
+      },
+      "Staff Engineer":{
+        what:"At staff level, you own client-facing relationships independently. You're the primary point of contact, making decisions on scope and communication without needing to escalate. The client trusts you commercially, not just technically.",
+        indicators:["Clients request you by name — you're seen as a commercial asset","You make independent scope and expectation decisions without checking in with TL/TD","You identify and develop new work opportunities within existing accounts","You navigate difficult client conversations without escalating"],
+        progression:{1:"Identify one client stakeholder you don't yet have a direct relationship with. Find a reason to interact with them this sprint.",2:"Take ownership of a single client communication thread end-to-end. Don't CC your TL as a safety net.",3:"In your next scope discussion, make a decision independently and inform your TL after. Note the outcome.",4:"Proactively identify one growth opportunity in your current client account. Bring it to your TD with a recommendation.",5:"You're the benchmark. Share your approach in a Staff Engineer community session."}
+      },
+      "Tech Lead":{
+        what:"You manage the full client relationship proactively — anticipating needs, shaping expectations, and navigating the commercial relationship forward. You're not just present in client conversations; you're driving them.",
+        indicators:["You proactively identify client risks before they surface","You shape the client's understanding of what good delivery looks like","Client satisfaction and account growth are measurable outcomes you own","You navigate commercial conversations confidently without TD involvement"],
+        progression:{1:"Map every client stakeholder in your current engagement. Identify the one most important relationship to strengthen.",2:"Before your next client checkpoint, prepare a forward-looking risk register with one proactive recommendation.",3:"Have one 'business development' conversation with a client — not about delivery, about their future challenges.",4:"Own a scope negotiation that protects NearForm margin. Document how you framed and resolved it.",5:"You're leading client strategy. Run a TD session on how you manage your client relationships."}
+      }
+    }
+  },
+  {
+    id:"communication", theme:"Proactive, Structured Communication", icon:"◎",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers communicate proactively — status, blockers, questions — without waiting to be asked. They keep channels updated rather than individual people. The differentiator is instinct: they communicate because they understand what others need to know.",
+        indicators:["Updates the team channel on progress and blockers without being prompted","Flags when something will take longer than estimated before the deadline arrives","Asks the right scoping questions before starting work, not during","Raises concerns in team discussions rather than holding them for 1:1s"],
+        progression:{1:"Set a daily reminder to post a two-sentence progress update in the team channel. Do this for two weeks until it becomes instinct.",2:"The next time you're stuck, flag it within 2 hours — not at end of day.",3:"Before your next piece of work, write down your assumptions and share them with your TL before starting.",4:"Review your last 10 messages in the team channel. Are you sharing updates or just responding? Rebalance.",5:"You set the communication standard. New joiners should look to your channel behaviour as the model."}
+      },
+      "Staff Engineer":{
+        what:"You communicate technical direction and workstream status across the team and upward. Your TL and TD have what they need without chasing. Architectural decisions and their rationale are visible, not just the outcomes.",
+        indicators:["Publishes brief architectural decision records (ADRs) for significant choices","Workstream status is visible to TL/TD without them asking","Technical trade-off reasoning is communicated — not just conclusions","Raises workstream-level risks before they become issues"],
+        progression:{1:"Write a one-page summary of your current workstream status and share it with your TL: where we are, what's at risk, what you need.",2:"After your next significant architectural decision, write a short ADR and share it in the team channel.",3:"Introduce a lightweight weekly status update for your workstream. Run it for a month.",4:"Did your TL ever discover a problem in your workstream before you surfaced it? If yes, that's the gap to close.",5:"Your communication cadence is a model others should follow. Propose it as a team standard."}
+      },
+      "Tech Lead":{
+        what:"You give your team more context than strictly needed for task execution. You explain the 'why' behind decisions — the commercial picture, client concerns, NearForm strategy. Well-informed teams make better decisions and escalate less.",
+        indicators:["Team members can explain WHY their current sprint priorities are what they are","You share client context proactively in team channels","Bad news travels upward fast from your team","Your written communication is the team's institutional memory"],
+        progression:{1:"In your next sprint kickoff, spend 5 minutes on 'context' before tickets — explain the commercial situation and why this sprint matters.",2:"After your next significant decision, write a short note in the team channel explaining your reasoning.",3:"Ask a team member: 'Do you understand why we're prioritising what we are?' Use their answer to calibrate.",4:"Audit your last month of written communication. Is there a trail someone could follow if you disappeared tomorrow?",5:"Communication quality is a leadership marker. Run a session on it for incoming TLs."}
+      }
+    }
+  },
+  {
+    id:"ownership", theme:"Ownership & End-to-End Accountability", icon:"◉",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers track delivery through to production and stay accountable for side effects and quality after handover. Not marking a story done and moving on. Checking acceptance criteria, ensuring tests pass, monitoring after deployment.",
+        indicators:["Verifies acceptance criteria before marking work complete","Monitors deployments and addresses issues proactively","Follows up on production issues — doesn't hand off and forget","Catches and resolves side effects before they reach the client or TL"],
+        progression:{1:"Before closing your next ticket, check: Does it meet the AC? Have you tested it end-to-end in a deployed environment?",2:"After your next deployment, spend 15 minutes in production monitoring. What would you have missed?",3:"Own a post-deployment issue end-to-end — from discovery to resolution to retrospective.",4:"Write a definition of 'done' that goes beyond the ticket. Share it with your team.",5:"Your ownership standard is the team's standard. Run a retro on what 'done' really means."}
+      },
+      "Staff Engineer":{
+        what:"End-to-end workstream ownership: you navigate a complex, ambiguous problem to completion. You define the approach, break it down, set the pace, remove blockers, and deliver the outcome. Not part of the work — all of it.",
+        indicators:["Given a complex, vague problem — you drive it to completion without constant re-anchoring","You define the approach and break down the work, not just execute against someone else's breakdown","You remove blockers proactively rather than waiting for them to be resolved","You own the pace of your workstream and surface delays early"],
+        progression:{1:"Take a vague piece of work and write your own breakdown — don't wait for a TL. Share your structure and ask for feedback.",2:"For your current workstream, identify the two most likely blockers in the next two weeks. Resolve them before they arrive.",3:"Run a workstream start-to-finish: briefing, breakdown, delivery, retrospective. Own every phase.",4:"Track your last three major pieces of work. Were they delivered on the shape you defined, or did you cede ownership at a key point?",5:"You're the template for workstream ownership. Teach it to a Senior Engineer who's ready to develop."}
+      },
+      "Tech Lead":{
+        what:"You're accountable for the full engagement — delivery health, team performance, commercial relationship, and client confidence in NearForm. Not just delivery management but whole-engagement ownership.",
+        indicators:["You own delivery health, team wellbeing, and client confidence simultaneously","You proactively flag engagement-level risks to your TD","Delivery problems don't surprise you — you see them coming","You define what success looks like for the engagement, not just the sprint"],
+        progression:{1:"Write a one-page 'engagement health' note for your TD — covering delivery, team, and client dimensions. Do it weekly for a month.",2:"Identify the single biggest risk to your engagement this quarter. What's your plan before it lands?",3:"Have a conversation with your TD about what success looks like in 6 months — not just delivery milestones.",4:"Review your last engagement retrospective. Were the issues surfaced things you anticipated?",5:"You own the engagement holistically. Run a TL peer session on engagement health management."}
+      }
+    }
+  },
+  {
+    id:"ambiguity", theme:"Autonomy Under Ambiguity", icon:"◌",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers operate effectively without complete specification. They navigate uncertainty, make reasonable judgements, flag their assumptions, and avoid paralysis while waiting for perfect clarity.",
+        indicators:["Starts work by stating explicit assumptions rather than waiting for every detail","Makes reasonable directional decisions without escalating every ambiguity","Flags assumptions proactively so TLs can correct early rather than late","Doesn't require a fully written spec to begin delivering value"],
+        progression:{1:"On your next unclear ticket, write down your assumptions explicitly and share them with your TL before starting.",2:"When blocked by ambiguity, try to answer your own question first. Come to your TL with: 'I think X because Y. Is that right?'",3:"Reflect on the last time you waited for clarity that never came. What would have happened if you'd made a reasonable assumption?",4:"Notice when others are paralysed by ambiguity. Walk them through your reasoning process.",5:"Your autonomy under ambiguity is a coaching asset. Pair with less experienced engineers on unclear briefs."}
+      },
+      "Staff Engineer":{
+        what:"You model tolerance for ambiguity to the team. You frame unclear briefs as navigable problems and lead technically on high-complexity work where the path isn't defined. You're the person the team defers to when the landscape gets difficult.",
+        indicators:["When the brief is unclear, you define the approach — not wait for someone else to","Your team looks to you when technical or requirements ambiguity escalates","You reframe ambiguity as a design problem, not a blocker","You set architectural direction even when requirements are still shifting"],
+        progression:{1:"The next time the team is stuck on an unclear requirement, take ownership of the resolution. Write a proposed approach.",2:"In a team discussion where ambiguity is causing friction, explicitly reframe: 'Here's what we know, here's our assumption, here's how we proceed.'",3:"Lead a session on how to navigate ambiguity. Use a real example from recent work.",4:"Review how your team handles unclear briefs. Is your approach becoming their approach?",5:"You're the standard for navigating complexity. Document your approach in the team's working practices."}
+      },
+      "Tech Lead":{
+        what:"You set direction confidently in ambiguous situations — at engagement level, client level, and for your team. You bring clarity rather than amplifying uncertainty. Your team and client both feel more confident when you're in the room.",
+        indicators:["You provide clear direction when client requirements shift unexpectedly","Your team's velocity doesn't drop when the brief is unclear — because you stabilise them","You make commercial decisions under uncertainty without needing TD input","You communicate a clear next step even when the long-term path isn't defined"],
+        progression:{1:"In your next unclear client situation, don't wait for the TD to define the path. Propose one and align with TD afterward.",2:"Run a team session: 'Here's the ambiguous situation we're in, here's how I'm thinking about it, here's what I need from you.'",3:"Document a decision you made under significant uncertainty. Would you make the same call again?",4:"Ask your team: do they feel more or less certain when you're involved in unclear situations?",5:"Your leadership under uncertainty is a defining TL capability. Share case studies with incoming TLs."}
+      }
+    }
+  },
+  {
+    id:"help", theme:"Asking for Help / Surfacing Problems", icon:"◐",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers recognise when they need input and ask for it clearly — rather than silently struggling or waiting too long. This requires both self-awareness and confidence. It distinguishes engineers who are easy to manage from those requiring constant monitoring.",
+        indicators:["Flags blockers within hours of recognising them — not at end of day","Asks for help before the problem has compounded into a deadline miss","Frames help requests clearly: 'I've tried X and Y, I'm stuck on Z'","Treats asking for help as a skill, not a weakness"],
+        progression:{1:"Set a personal rule: if you've been stuck for more than 90 minutes, you raise it. No exceptions.",2:"Reframe your help requests. Instead of 'I don't know what to do', try: 'I've tried X, I think the problem is Y, can you sanity check?'",3:"Reflect: in the last month, did any blocker sit longer than a day before you surfaced it? What was the cost?",4:"When you ask for help, document what you tried. This is the instinct that distinguishes senior engineers.",5:"You model healthy help-seeking. Explicitly name it when you see junior engineers struggling silently."}
+      },
+      "Staff Engineer":{
+        what:"You surface workstream-level risks and blockers proactively — to TLs, TDs, and clients where appropriate. You don't filter bad news to maintain the appearance of progress.",
+        indicators:["Workstream risks are surfaced before they become visible delivery problems","You bring problems to TDs with context and a proposed resolution","You're the first to name a dependency risk in planning, not the last","You distinguish 'I can handle this' from 'this needs escalation' without ego"],
+        progression:{1:"Add a 'risks and blockers' section to your weekly workstream update. List at least one, even if small.",2:"The next time you identify a risk you think you can handle alone, tell your TL anyway. Note whether they had additional context.",3:"Bring a problem to your TD with: the issue, the impact, what you've tried, and your recommended next step.",4:"Has a TD ever raised a risk in your workstream before you did? If yes, that's the pattern to change.",5:"Your risk surfacing is a model. Document when and how you decide to escalate versus self-resolve."}
+      },
+      "Tech Lead":{
+        what:"You raise problems early and clearly — to TDs and clients. You do not filter bad news to protect the appearance of stability. Late discovery removes the ability to intervene — TDs named this the most important TL behaviour.",
+        indicators:["Bad news reaches TDs fast — before the situation is unrecoverable","You distinguish 'this is difficult and I'm handling it' from 'this needs TD involvement'","You never present a stable picture that isn't accurate","TDs trust the status you give them because you've never hidden a problem"],
+        progression:{1:"In your next weekly TD sync, explicitly name one risk — even a small one. Build the habit of honest reporting.",2:"Think about the last time you softened a status update. What were you protecting? What was the cost?",3:"Send your TD a 'here's something I want you to know before it becomes a problem' message this week.",4:"Ask your TD directly: 'Do you feel like you always have an accurate picture of my engagement?' Use the answer.",5:"Your honesty is the foundation of the TD-TL relationship. You've earned their full trust."}
+      }
+    }
+  },
+  {
+    id:"team-contribution", theme:"Team Contribution & Development", icon:"◆",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers invest in the people around them — mentoring, pairing, active code reviews, sharing knowledge. Your impact is not just your own output but the quality of the environment you create for others.",
+        indicators:["Code reviews are substantive — not just approval stamps","Actively pairs with less experienced engineers on hard problems","Shares learnings in team channels without being prompted","New joiners describe you as someone who helped them get up to speed"],
+        progression:{1:"In your next code review, add at least one comment that explains the 'why' behind a suggestion.",2:"Proactively offer to pair with a colleague on something hard this week. Block an hour.",3:"Share one thing you learned this week in the team channel. The habit matters.",4:"Ask a junior engineer: 'Is there something you've been struggling with that you haven't asked about yet?' Then help.",5:"New engineers are better because of you. Ask one: 'What's the most useful thing you've learned from pairing with me?'"}
+      },
+      "Staff Engineer":{
+        what:"You raise the level of the whole team — not just producing high-quality output but establishing the norms, standards, and processes others write and work to. Horizontal impact is the measurable evidence of staff-level behaviour.",
+        indicators:["Your PR template, review style, or architectural decisions are reference points for the team","Junior and mid engineers are visibly better because of your investment in them","You run or contribute to team practices that didn't exist before you introduced them","TLs and TDs describe you as someone who elevated the team, not just delivered"],
+        progression:{1:"Identify one team practice that is inconsistent or missing. Propose a lightweight version and volunteer to run it.",2:"Write up one of your approaches — a PR template, testing pattern, ADR format — and share it as a team resource.",3:"Run one structured mentoring engagement with a Senior Engineer who's ready to grow. Measure it after 6 weeks.",4:"Ask your TL: 'Has anything changed about how the team works because of me?' If not, that's the gap.",5:"The team is measurably better because of your horizontal investment. Quantify it and share in a retrospective."}
+      },
+      "Tech Lead":{
+        what:"You manage through your team rather than doing the work yourself. You delegate effectively — assigning the right work to the right people, providing context not just instructions. You build capability rather than dependency.",
+        indicators:["You assign the hardest work to team members, not yourself","Team members describe delegation from you as development opportunities","The team's capability increases measurably under your leadership","You know each person's development goals and assign work accordingly"],
+        progression:{1:"Identify the next hard piece of work you'd normally take yourself. Assign it to someone else with clear context and a check-in plan.",2:"Before your next sprint, match each complex piece of work to someone for whom it's a stretch — not a certainty.",3:"Ask each team member: 'What's one type of work you want more of?' Then find a way to assign it.",4:"After a month, ask: 'Is the team more capable than it was? Or more dependent on me?'",5:"Your delegation creates a self-improving team. This is the mark of a strong TL. Document your approach."}
+      }
+    }
+  },
+  {
+    id:"difficult-conversations", theme:"Delivering Difficult Conversations", icon:"◑",
+    levels:{
+      "Senior Engineer":{
+        what:"High-performing Senior Engineers raise concerns, name problems, and give direct feedback — even when uncomfortable. They don't hold back critical perspective in meetings, and address quality issues directly rather than hoping someone else will.",
+        indicators:["Raises concerns in the room rather than venting privately afterward","Gives direct feedback in code reviews — not just positive framing","Names a problem clearly when they see one, rather than hinting","Doesn't require a TL to create safety before speaking up"],
+        progression:{1:"In your next team discussion, share one critical perspective you would normally keep to yourself. Start small.",2:"In your next code review, add one piece of direct, specific improvement feedback — not just positive notes.",3:"Identify a problem in your current project you haven't named yet. Find the right moment to name it clearly.",4:"Reflect: has your silence allowed a problem to persist that directness would have resolved?",5:"You're a model for psychological safety AND directness. Others are more honest because you are."}
+      },
+      "Staff Engineer":{
+        what:"You give clear, specific feedback to other engineers — including on behaviour, not just code. You don't wrap difficult feedback in so much positive framing that the message is lost.",
+        indicators:["Feedback to peers and juniors is specific, behavioural, and actionable","You name underperformance in your workstream rather than working around it","You raise concerns about quality or approach directly, not via escalation","People describe your feedback as genuinely useful, not just comfortable"],
+        progression:{1:"After your next piece of feedback, ask: 'Did I say what I actually meant, or did I soften it to the point of vagueness?'",2:"Give one piece of specific, behavioural feedback to a peer this week. Use: 'When you X, the impact is Y.'",3:"If someone in your workstream is underperforming, address it directly before going to the TL.",4:"Ask someone you've given feedback to: 'Was my feedback useful? Was it clear?' Use the answer.",5:"Your feedback is a development asset. Others seek it out because it's specific and honest."}
+      },
+      "Tech Lead":{
+        what:"Strong Tech Leads name specific behaviours with concrete examples, deliver difficult messages without excessive positive framing, and follow through on commitments. Avoiding performance conversations was the most commonly named TL failure mode across all data sources.",
+        indicators:["Performance conversations happen promptly — not months after the pattern emerged","Feedback is specific and behavioural: 'When you X, the impact is Y'","You don't soften messages to the point of meaninglessness","You follow through: commitments made in performance conversations are tracked"],
+        progression:{1:"Is there a performance conversation you've been avoiding? Name it to yourself. Set a date to have it.",2:"Prepare for your next difficult conversation: specific behaviour, concrete impact, what needs to change, and by when.",3:"After a difficult conversation, note whether you said what you actually meant or softened it.",4:"Follow up on a commitment from a previous difficult conversation. Is there a pattern of follow-through or drop-off?",5:"You're the standard for direct, respectful, followed-through feedback. Others lead better because they've watched you."}
+      }
+    }
+  },
+  {
+    id:"technical-quality", theme:"Technical Quality & Standards", icon:"◇",
+    levels:{
+      "Senior Engineer":{
+        what:"High performers execute to a high technical standard and catch their own quality issues before they reach review. They understand the codebase at a level that prevents regressions and side effects.",
+        indicators:["PRs are reviewed and self-tested before submission","Test coverage reflects genuine understanding of the feature, not just line coverage","Architectural patterns in the codebase are followed and understood","Technical debt is raised, not hidden"],
+        progression:{1:"Before your next PR, review it yourself as if you were the reviewer. What would you catch?",2:"Add one test that covers a real edge case — not just the happy path.",3:"Read the architecture documentation for your current engagement. Flag anything out of date.",4:"Raise one piece of technical debt in your next sprint retro. Track whether it gets addressed.",5:"Your code is a quality reference point. New engineers read your PRs to understand standards."}
+      },
+      "Staff Engineer":{
+        what:"You establish quality standards through your work — code, documentation, and reviews that serve as the team benchmark. You don't mandate standards; you model them. Your PR, review comment, or ADR becomes the reference point.",
+        indicators:["Your code reviews are the standard others calibrate against","You've introduced at least one quality practice the team now follows","ADRs and technical documentation reflect your input and are referenced by others","The team's technical debt is actively managed, not just noted"],
+        progression:{1:"Write one ADR for a decision made this sprint. Share it with the team — invite feedback.",2:"In your next code review, explain the 'why' behind your architectural feedback, not just the 'what'.",3:"Introduce one quality practice to your team — a testing standard, PR template, or review checklist. Run it for a month.",4:"Ask your TL: 'Is the team's technical quality improving? Is that connected to anything I'm doing?'",5:"Your quality standards are team standards. They're in the onboarding docs and new engineers refer to them."}
+      },
+      "Tech Lead":{
+        what:"You ensure production health, observability, and quality metrics are maintained across the engagement. Technical quality is an engagement-level responsibility, not just a code-level one.",
+        indicators:["Production health metrics are monitored and acted on proactively","Observability is treated as a first-class deliverable, not an afterthought","Quality degradation trends are caught before they impact the client","The team has a shared definition of technical quality that you maintain"],
+        progression:{1:"Review your current engagement's production monitoring. Is there a gap between what exists and what's needed?",2:"Define one quality metric your team will track this quarter. Own the cadence.",3:"Run a technical quality review with your team. Where are the blind spots?",4:"Ask your TD: 'Do you have confidence in the technical health of this engagement?' Use the answer.",5:"Technical quality is a leadership lever for you. You've built the culture and the practice."}
+      }
+    }
+  }
+];
+
+const ANTI_PATTERNS = {
+  "Senior Engineer":[
+    {id:"se-silent",label:"Silent Struggling",description:"Disappearing into problems without communicating difficulties, resulting in missed deadlines that come as a surprise.",signal:"Your TL finds out about blockers at deadline time, not when they emerge."},
+    {id:"se-incomplete",label:"Incomplete Execution",description:"Marking work done without checking output — PRs submitted without running the feature, acceptance criteria not verified.",signal:"Work marked 'done' comes back from review with basic issues."},
+    {id:"se-passivity",label:"Passivity in Discussions",description:"Technically capable but holding back views in meetings, reducing the quality of collective decision-making.",signal:"You have opinions in 1:1s that never make it to team discussions."},
+    {id:"se-perfectionism",label:"Perfection Over Pragmatism",description:"Getting lost in improvement rabbit holes at the expense of shipping. Delivering perfect solutions late rather than solid solutions on time.",signal:"Tickets regularly run long because you found more to improve."},
+    {id:"se-no-comprehension",label:"Execution Without Comprehension",description:"Beginning implementation before understanding the problem — producing technically correct but contextually wrong solutions.",signal:"Work requires significant rework after review despite being technically complete."},
+  ],
+  "Staff Engineer":[
+    {id:"staff-retention",label:"Retention Promotion Behaviour",description:"Operating as a senior individual contributor post-promotion — focused on personal delivery, not team impact; accepting work rather than shaping it.",signal:"Your output is high but your team's capability isn't changing because of you."},
+    {id:"staff-narrow",label:"Depth Without Horizontal Impact",description:"Excellent technical output in your own area that doesn't elevate others. Not making the transition from 'good at what I do' to 'good for the team'.",signal:"Your TL/TD can't point to team-level improvements you've driven."},
+    {id:"staff-frustration",label:"Frustration With Ambiguity",description:"Visibly struggling with unclear briefs or expressing frustration at changing requirements — undermining team morale.",signal:"The team's confidence drops when the brief changes, because yours does too."},
+    {id:"staff-invisible",label:"Low-Visibility Impact",description:"High output that isn't communicated externally. Failing to build NearForm's or your own standing.",signal:"People outside your immediate team have no sense of what you've delivered."},
+    {id:"staff-rigid",label:"Technical Rigidity",description:"Over-engineering or imposing technical preferences without adequate discussion. Creating friction and slowing delivery.",signal:"Team members feel unable to challenge your technical direction."},
+  ],
+  "Tech Lead":[
+    {id:"tl-backlog",label:"Backlog Management as Leadership",description:"Receiving a prioritised backlog, running sprints, and considering that project leadership. Administering rather than leading.",signal:"Your stakeholder management is reactive. You respond to what arrives rather than shaping what comes next."},
+    {id:"tl-avoidance",label:"Avoiding Performance Conversations",description:"Too empathetic to be direct with underperforming engineers. Using euphemisms, allowing problems to persist.",signal:"Your TD is having performance conversations that you should have had months earlier."},
+    {id:"tl-overexecution",label:"Over-Execution / Not Delegating",description:"Taking on the hardest technical problems yourself rather than distributing them. Burning out and failing to develop the team.",signal:"You're always the busiest person on the team and the team isn't growing."},
+    {id:"tl-hiding",label:"Hiding Bad News",description:"Protecting the appearance of stability rather than reporting reality. Problems discovered too late for intervention.",signal:"Your TD is ever surprised by a problem that was developing for weeks."},
+    {id:"tl-breadth",label:"Breadth Gaps",description:"Strong in one part of the role but absent in others — production health, quality metrics, team development, commercial navigation.",signal:"There are entire dimensions of the TL role your TD handles because you've left them uncovered."},
+  ]
+};
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'nf_cf_v1';
+const loadState = () => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; } };
+const saveState = s => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} };
+
+// ── Components ────────────────────────────────────────────────────────────────
+function RatingLabel({ value }) {
+  const r = RATING_SCALE.find(r => r.value === value);
+  if (!value || !r) return null;
+  return <span className={`rating-badge rating-badge--${value}`} title={r.description}>{value} · {r.label}</span>;
+}
+
+function ProgressRing({ score, total }) {
+  const pct = total ? Math.round((score / total) * 100) : 0;
+  const r = 28, c = 2 * Math.PI * r, offset = c - (pct / 100) * c;
+  return (
+    <div className="progress-ring-wrap" title={`${pct}% overall`}>
+      <svg width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r={r} className="ring-track" />
+        <circle cx="36" cy="36" r={r} className="ring-fill" strokeDasharray={c} strokeDashoffset={offset} />
+      </svg>
+      <span className="ring-pct">{pct}<small>%</small></span>
+    </div>
+  );
+}
+
+function LevelSelector({ onSelect }) {
+  const desc = {
+    "Senior Engineer": "You own tasks and deliverables. You're building the communication, ownership, and client instincts that define consultancy excellence.",
+    "Staff Engineer":  "You own workstreams. Your impact is measured in what you do for the team, not just what you deliver yourself.",
+    "Tech Lead":       "You own the engagement. Delivery, team, client, and commercial — all of it is your responsibility.",
+  };
+  return (
+    <div className="level-selector">
+      <div className="level-selector__inner">
+        <div className="wordmark">NearForm</div>
+        <h1 className="hero-title">Engineering<br /><em>Competency</em><br />Framework</h1>
+        <p className="hero-sub">Select your level to begin your self-assessment. Your ratings are saved locally in your browser.</p>
+        <div className="level-cards">
+          {LEVELS.map(level => (
+            <button key={level} className="level-card" onClick={() => onSelect(level)}>
+              <span className="level-card__tag">{level}</span>
+              <span className="level-card__desc">{desc[level]}</span>
+              <span className="level-card__arrow">→</span>
+            </button>
+          ))}
+        </div>
+        <p className="hero-footnote">Data synthesised from 9 sources: Repertory Method sessions, Technical Director focus groups, Tech Lead focus sessions, and 4 performance review cycles (June 2024 – December 2025).</p>
+      </div>
+    </div>
+  );
+}
+
+function RatingPicker({ value, onChange }) {
+  return (
+    <div className="rating-picker">
+      {RATING_SCALE.map(r => (
+        <button key={r.value} className={`rating-btn rating-btn--${r.value}${value === r.value ? ' rating-btn--active' : ''}`} onClick={() => onChange(r.value)} title={r.description}>
+          <span className="rating-btn__num">{r.value}</span>
+          <span className="rating-btn__label">{r.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ProgressionSuggestion({ competency, level, currentRating }) {
+  if (!currentRating) return null;
+  const text = competency.levels[level]?.progression?.[currentRating];
+  const isMax = currentRating === 5;
+  return (
+    <div className={`progression-box${isMax ? ' progression-box--max' : ''}`}>
+      <div className="progression-box__header">{isMax ? "⭑ Exemplary — You're the benchmark" : `→ To move from ${RATING_SCALE.find(r=>r.value===currentRating)?.label} to ${RATING_SCALE.find(r=>r.value===currentRating+1)?.label}`}</div>
+      <p className="progression-box__text">{isMax ? "You're demonstrating this at the highest level. The next step is ensuring others point to you as the model — through mentoring, documentation, or community contribution." : text}</p>
+    </div>
+  );
+}
+
+function CompetencyCard({ competency, level, rating, onRate, index }) {
+  const [open, setOpen] = useState(false);
+  const ld = competency.levels[level];
+  return (
+    <div className={`comp-card${rating ? ` comp-card--rated comp-card--rated-${rating}` : ''}${open ? ' comp-card--open' : ''}`}>
+      <button className="comp-card__header" onClick={() => setOpen(!open)}>
+        <span className="comp-card__icon">{competency.icon}</span>
+        <span className="comp-card__num">0{index + 1}</span>
+        <span className="comp-card__theme">{competency.theme}</span>
+        <div className="comp-card__right">
+          {rating && <RatingLabel value={rating} />}
+          <span className={`comp-card__chevron${open ? ' comp-card__chevron--open' : ''}`}>›</span>
+        </div>
+      </button>
+      {open && (
+        <div className="comp-card__body">
+          <p className="comp-card__what">{ld?.what}</p>
+          <div className="comp-card__section">
+            <h4 className="comp-card__section-title">What this looks like at {level} level</h4>
+            <ul className="comp-card__indicators">
+              {ld?.indicators?.map((ind, i) => <li key={i}><span className="ind-dot" />{ind}</li>)}
+            </ul>
+          </div>
+          <div className="comp-card__section">
+            <h4 className="comp-card__section-title">Rate yourself</h4>
+            <RatingPicker value={rating} onChange={onRate} />
+          </div>
+          <ProgressionSuggestion competency={competency} level={level} currentRating={rating} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AntiPatternPanel({ level }) {
+  const [open, setOpen] = useState(false);
+  const patterns = ANTI_PATTERNS[level] || [];
+  return (
+    <div className={`anti-panel${open ? ' anti-panel--open' : ''}`}>
+      <button className="anti-panel__toggle" onClick={() => setOpen(!open)}>
+        <span className="anti-icon">⚠</span>
+        <span>Anti-Patterns to be aware of at {level} level</span>
+        <span className={`comp-card__chevron${open ? ' comp-card__chevron--open' : ''}`} style={{marginLeft:'auto'}}>›</span>
+      </button>
+      {open && (
+        <div className="anti-panel__body">
+          <p className="anti-intro">These are the most consistently observed failure modes at {level} level across all data sources.</p>
+          <div className="anti-grid">
+            {patterns.map(p => (
+              <div key={p.id} className="anti-card">
+                <div className="anti-card__label">⚠ {p.label}</div>
+                <p className="anti-card__desc">{p.description}</p>
+                <div className="anti-card__signal"><strong>Signal: </strong>{p.signal}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SummaryPanel({ level, ratings }) {
+  const scored  = COMPETENCIES.filter(c => ratings[c.id]);
+  const total   = scored.reduce((s, c) => s + (ratings[c.id] || 0), 0);
+  const avg     = scored.length ? (total / scored.length).toFixed(1) : null;
+  const strengths = COMPETENCIES.filter(c => (ratings[c.id] || 0) >= 4);
+  const develop   = COMPETENCIES.filter(c => ratings[c.id] && ratings[c.id] <= 2);
+  const unrated   = COMPETENCIES.filter(c => !ratings[c.id]);
+  return (
+    <div className="summary-panel">
+      <div className="summary-panel__header">
+        <div className="summary-panel__title">Your Assessment Summary</div>
+        <div className="summary-panel__level">{level}</div>
+      </div>
+      <div className="summary-stats">
+        <div className="stat"><span className="stat__val">{scored.length}/{COMPETENCIES.length}</span><span className="stat__label">Rated</span></div>
+        <div className="stat"><span className="stat__val">{avg || '—'}</span><span className="stat__label">Avg Rating</span></div>
+        <ProgressRing score={total} total={scored.length * 5} />
+      </div>
+      {strengths.length > 0 && (
+        <div className="summary-section">
+          <div className="summary-section__title summary-section__title--strength">⭑ Strengths (rated 4–5)</div>
+          {strengths.map(c => <div key={c.id} className="summary-row summary-row--strength"><span>{c.icon} {c.theme}</span><RatingLabel value={ratings[c.id]} /></div>)}
+        </div>
+      )}
+      {develop.length > 0 && (
+        <div className="summary-section">
+          <div className="summary-section__title summary-section__title--develop">→ Development priorities (rated 1–2)</div>
+          {develop.map(c => <div key={c.id} className="summary-row summary-row--develop"><span>{c.icon} {c.theme}</span><RatingLabel value={ratings[c.id]} /></div>)}
+        </div>
+      )}
+      {unrated.length > 0 && (
+        <div className="summary-section">
+          <div className="summary-section__title summary-section__title--unrated">○ Not yet rated</div>
+          {unrated.map(c => <div key={c.id} className="summary-row summary-row--unrated"><span>{c.icon} {c.theme}</span></div>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [selectedLevel, setSelectedLevel] = useState(null);
+  const [ratings, setRatings] = useState(loadState);
+  const [view, setView] = useState('competencies');
+
+  React.useEffect(() => { saveState(ratings); }, [ratings]);
+
+  const handleRate = useCallback((id, val) => setRatings(prev => ({ ...prev, [id]: val })), []);
+  const handleLevelSelect = level => { setSelectedLevel(level); setView('competencies'); };
+
+  const ratedCount = COMPETENCIES.filter(c => ratings[c.id]).length;
+  const totalScore = COMPETENCIES.reduce((s, c) => s + (ratings[c.id] || 0), 0);
+
+  if (!selectedLevel) return <LevelSelector onSelect={handleLevelSelect} />;
+
+  return (
+    <div className="app">
+      <nav className="topnav">
+        <button className="topnav__back" onClick={() => setSelectedLevel(null)}>← NearForm</button>
+        <div className="topnav__level">{selectedLevel}</div>
+        <div className="topnav__actions">
+          <button className={`topnav__tab${view==='competencies'?' topnav__tab--active':''}`} onClick={() => setView('competencies')}>Competencies</button>
+          <button className={`topnav__tab${view==='summary'?' topnav__tab--active':''}`} onClick={() => setView('summary')}>
+            Summary {ratedCount > 0 && <span className="tab-badge">{ratedCount}</span>}
+          </button>
+        </div>
+      </nav>
+      <main className="main">
+        {view === 'competencies' && (
+          <div className="competencies-view">
+            <div className="view-header">
+              <div className="view-header__left">
+                <h2 className="view-title">High Performance Behaviours</h2>
+                <p className="view-subtitle">Rate each competency from 1 (Not Yet) to 5 (Exemplary). Each card gives you a progression suggestion based on your rating.</p>
+              </div>
+              {ratedCount > 0 && <ProgressRing score={totalScore} total={ratedCount * 5} />}
+            </div>
+            <div className="comp-list">
+              {COMPETENCIES.map((comp, i) => (
+                <CompetencyCard key={comp.id} competency={comp} level={selectedLevel} rating={ratings[comp.id]} onRate={val => handleRate(comp.id, val)} index={i} />
+              ))}
+            </div>
+            <AntiPatternPanel level={selectedLevel} />
+            <div className="level-switcher">
+              <p className="level-switcher__label">View another level</p>
+              <div className="level-switcher__btns">
+                {LEVELS.filter(l => l !== selectedLevel).map(l => (
+                  <button key={l} className="level-switcher__btn" onClick={() => handleLevelSelect(l)}>{l}</button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {view === 'summary' && (
+          <div className="summary-view">
+            <SummaryPanel level={selectedLevel} ratings={ratings} />
+            <div className="summary-cta">
+              <p>Bring this summary to your next 1:1 or review conversation as a starting point for development planning.</p>
+              <button className="btn-reset" onClick={() => { if(window.confirm('Reset all ratings?')) setRatings({}); }}>Reset ratings</button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
